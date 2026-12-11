@@ -172,6 +172,21 @@ st.markdown(
         justify-content: flex-start;
         width: 100%;
     }
+    @media (max-width: 640px) {
+        .hs-banner {
+            flex-direction: column;
+            align-items: flex-start;
+            padding: 1.15rem 1.2rem;
+            gap: 0.75rem;
+        }
+        .hs-banner h1 {
+            font-size: 1.7rem;
+        }
+        .hs-banner p {
+            font-size: 0.95rem;
+        }
+    }
+
     </style>
     """,
     unsafe_allow_html=True,
