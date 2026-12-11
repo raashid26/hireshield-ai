@@ -9,16 +9,17 @@ def render_home_page(on_start_analysis: Callable[[], None]) -> None:
     col_left, col_right = st.columns([3, 2], gap="large")
 
     with col_left:
-        st.subheader("Protect Yourself Before You Apply")
+        st.markdown("### Protect Yourself Before You Apply")
         st.write(
-            "Online job boards, emails, and messaging apps make it easy for scammers to target "
+            "Online job portals, emails, and messaging apps make it easy for scammers to target "
             "students and job seekers with fake job offers, bogus internships, registration-fee traps, "
             "and identity theft schemes."
         )
         st.write(
             "**HireShield AI** evaluates recruitment messages using our fine-tuned AI model and "
-            "presents clear red flags, supporting evidence, and practical safety steps."
+            "highlights clear red flags, supporting evidence, and practical safety steps."
         )
+        st.write("")
         btn_col, _ = st.columns([2, 2])
         with btn_col:
             st.button(
@@ -29,31 +30,43 @@ def render_home_page(on_start_analysis: Callable[[], None]) -> None:
             )
 
     with col_right:
-        with st.container(border=True):
-            st.markdown("#### What You Can Analyze")
-            st.markdown(
-                "- 📄 **Job & Internship Postings**\n"
-                "- ✉️ **Recruiter Emails & DMs**\n"
-                "- 📑 **Offer & Onboarding Letters**\n"
-                "- 💬 **WhatsApp / Telegram Messages**\n"
-                "- 🌐 **Company & Domain Details**"
-            )
+        st.markdown(
+            """
+            <div class="hs-card">
+                <div class="hs-card-title">What You Can Analyze</div>
+                <ul class="hs-clean-list">
+                    <li>📄 <strong>Job &amp; Internship Postings</strong></li>
+                    <li>✉️ <strong>Recruiter Emails &amp; DMs</strong></li>
+                    <li>📑 <strong>Offer &amp; Onboarding Letters</strong></li>
+                    <li>💬 <strong>WhatsApp / Telegram Messages</strong></li>
+                    <li>🌐 <strong>Company &amp; Domain Details</strong></li>
+                </ul>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
 
     st.divider()
     st.markdown("### How HireShield AI Works")
     c1, c2, c3, c4 = st.columns(4)
     steps = [
-        ("01", "📋 Submit Content", "Paste a job posting, message, or offer letter and add optional context."),
-        ("02", "🧠 AI Risk Check", "Our fine-tuned model inspects suspicious patterns and recruitment context."),
-        ("03", "🔎 Review Evidence", "See the risk tier, detected red flags, and exact supporting evidence."),
-        ("04", "✅ Act Safely", "Follow recommended verification actions before applying or paying."),
+        ("STEP 01", "📋 Submit Content", "Paste a job posting, message, or offer letter and add optional details."),
+        ("STEP 02", "🧠 AI Risk Check", "Our fine-tuned model inspects suspicious patterns and recruitment context."),
+        ("STEP 03", "🔎 Review Evidence", "See the risk tier, detected red flags, and supporting evidence."),
+        ("STEP 04", "✅ Act Safely", "Follow recommended verification actions before applying or paying."),
     ]
-    for col, (num, title, desc) in zip((c1, c2, c3, c4), steps):
+    for col, (step_tag, title, desc) in zip((c1, c2, c3, c4), steps):
         with col:
-            with st.container(border=True):
-                st.caption(f"STEP {num}")
-                st.markdown(f"**{title}**")
-                st.write(desc)
+            st.markdown(
+                f"""
+                <div class="hs-card" style="min-height: 165px;">
+                    <span class="hs-step-pill">{step_tag}</span>
+                    <div class="hs-card-title" style="margin-top: 0.55rem;">{title}</div>
+                    <p class="hs-card-text">{desc}</p>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
 
     st.divider()
     st.markdown("### Five-Level Risk Assessment Framework")
@@ -64,40 +77,61 @@ def render_home_page(on_start_analysis: Callable[[], None]) -> None:
     ):
         cfg = RISK_DISPLAY_CONFIG[level_key]
         with col:
-            with st.container(border=True):
-                st.markdown(f"**{cfg['icon']} {cfg['label']}**")
-                st.caption(cfg["meaning"])
+            st.markdown(
+                f"""
+                <div style="
+                    background-color: {cfg['bg']};
+                    border-top: 4px solid {cfg['border']};
+                    color: {cfg['text']};
+                    padding: 0.85rem 0.9rem;
+                    border-radius: 0.6rem;
+                    min-height: 145px;
+                ">
+                    <div style="font-weight: 700; font-size: 0.9rem; margin-bottom: 0.4rem;">
+                        {cfg['icon']} {cfg['label']}
+                    </div>
+                    <div style="font-size: 0.82rem; line-height: 1.4;">
+                        {cfg['meaning']}
+                    </div>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
 
     st.divider()
     st.info(f"**Preliminary Assessment Disclaimer:** {MANDATORY_DISCLAIMER}")
 
 
 def render_examples_page(on_load_example: Callable[[Dict[str, Any]], None]) -> None:
-    st.subheader("🧪 Fictional Demonstration Scenarios")
+    st.markdown("### 🧪 Fictional Demonstration Scenarios")
     st.write(
         "These scenarios are **fictional examples** created for demonstration and testing. "
         "Click **Load into Analyzer** on any scenario to send it to the live AI model—predictions "
         "are generated dynamically and never hardcoded."
     )
 
-    for scenario in EXAMPLE_SCENARIOS:
-        with st.container(border=True):
-            st.markdown(f"#### {scenario['title']}")
-            st.write(scenario["description"])
-            st.caption(f"Context Type: {scenario['context_type']}")
-            with st.expander("Preview Scenario Text"):
-                st.text(scenario["recruitment_text"])
-            st.button(
-                "🔍 Load into Analyzer",
-                key=f"load_{scenario['id']}",
-                type="primary",
-                on_click=on_load_example,
-                args=(scenario,),
-            )
+    for idx in range(0, len(EXAMPLE_SCENARIOS), 2):
+        cols = st.columns(2, gap="medium")
+        for col, scenario in zip(cols, EXAMPLE_SCENARIOS[idx : idx + 2]):
+            with col:
+                with st.container(border=True):
+                    st.caption(f"FICTIONAL EXAMPLE • {scenario['context_type'].upper()}")
+                    st.markdown(f"#### {scenario['title']}")
+                    st.write(scenario["description"])
+                    with st.expander("Preview Scenario Text"):
+                        st.text(scenario["recruitment_text"])
+                    st.button(
+                        "🔍 Load into Analyzer",
+                        key=f"load_{scenario['id']}",
+                        type="primary",
+                        use_container_width=True,
+                        on_click=on_load_example,
+                        args=(scenario,),
+                    )
 
 
 def render_safety_guide_page() -> None:
-    st.subheader("📘 Recruitment Safety Guide")
+    st.markdown("### 📘 Recruitment Safety Guide")
     st.write(
         "Use this guide alongside HireShield AI to recognize common recruitment fraud tactics "
         "and verify opportunities safely."
@@ -156,7 +190,7 @@ def render_safety_guide_page() -> None:
         ),
     ]
 
-    col_left, col_right = st.columns(2)
+    col_left, col_right = st.columns(2, gap="medium")
     for idx, (title, body) in enumerate(topics):
         target_col = col_left if idx % 2 == 0 else col_right
         with target_col:
@@ -196,7 +230,7 @@ def render_safety_guide_page() -> None:
 
 
 def render_about_page() -> None:
-    st.subheader("🛡️ About HireShield AI")
+    st.markdown("### 🛡️ About HireShield AI")
     st.write(
         "**Problem Statement (PS01 — Track 01: AI for Trust & Security):** "
         "Intelligent Detection of Fraudulent Job & Internship Opportunities."
@@ -209,23 +243,24 @@ def render_about_page() -> None:
 
     st.divider()
     st.markdown(f"### 👥 {TEAM_NAME} — {EVENT_NAME}")
-    cols = st.columns(max(1, len(TEAM_MEMBERS)))
+    cols = st.columns(max(1, len(TEAM_MEMBERS)), gap="medium")
     for col, member in zip(cols, TEAM_MEMBERS):
         with col:
             with st.container(border=True):
-                st.markdown(f"**{member['name']}**")
+                st.markdown(f"#### {member['name']}")
                 st.caption(member["role"])
                 st.write(member["summary"])
 
     st.divider()
     st.markdown("### ⚙️ High-Level Technical Architecture")
-    st.markdown(
-        "- **Adaption AutoScientist:** Used to fine-tune the `Qwen/Qwen3.5-4B` base model via Supervised Fine-Tuning (LoRA).\n"
-        "- **Hugging Face:** Stores the trained private LoRA adapter weights securely.\n"
-        "- **Google Colab (Tesla T4 GPU):** Hosts pilot model inference using 4-bit NF4 quantization.\n"
-        "- **Gradio (`gradio_client`):** Provides authenticated API communication via the `/analyze_recruitment_fraud` endpoint.\n"
-        "- **Streamlit:** Delivers the responsive frontend, structured risk display, safety guide, and optional report export."
-    )
+    with st.container(border=True):
+        st.markdown(
+            "- **Adaption AutoScientist:** Fine-tunes the `Qwen/Qwen3.5-4B` base model via Supervised Fine-Tuning (LoRA).\n"
+            "- **Hugging Face:** Stores the trained private LoRA adapter weights securely.\n"
+            "- **Google Colab (Tesla T4 GPU):** Hosts pilot model inference using 4-bit NF4 quantization.\n"
+            "- **Gradio (`gradio_client`):** Provides authenticated API communication via the `/analyze_recruitment_fraud` endpoint.\n"
+            "- **Streamlit:** Delivers the responsive frontend, structured risk display, safety guide, and optional report export."
+        )
 
     st.info(
         "**Evaluation Status:** HireShield AI currently runs on our pilot fine-tuned model. "

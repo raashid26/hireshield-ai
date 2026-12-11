@@ -38,6 +38,22 @@ st.set_page_config(
     layout="wide",
 )
 
+SHIELD_SVG_LARGE = """
+<svg width="58" height="58" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <path d="M32 4L10 13V30C10 44.5 19.4 57.1 32 60C44.6 57.1 54 44.5 54 30V13L32 4Z" fill="#0D9488" stroke="#99F6E4" stroke-width="2.5"/>
+  <path d="M32 10L15 17V30C15 41.3 22.3 51.2 32 53.8C41.7 51.2 49 41.3 49 30V17L32 10Z" fill="#0F172A"/>
+  <path d="M23 32L29.5 38.5L42 25" stroke="#2DD4BF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+"""
+
+SHIELD_SVG_SIDEBAR = """
+<svg width="62" height="62" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <path d="M32 4L10 13V30C10 44.5 19.4 57.1 32 60C44.6 57.1 54 44.5 54 30V13L32 4Z" fill="#0D9488" stroke="#0F766E" stroke-width="2"/>
+  <path d="M32 10L15 17V30C15 41.3 22.3 51.2 32 53.8C41.7 51.2 49 41.3 49 30V17L32 10Z" fill="#0F172A"/>
+  <path d="M23 32L29.5 38.5L42 25" stroke="#2DD4BF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+"""
+
 st.markdown(
     """
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
@@ -51,21 +67,23 @@ st.markdown(
         padding: 1.5rem 1.85rem;
         border-radius: 0.9rem;
         border-left: 7px solid #0D9488;
-        margin-bottom: 1.25rem;
+        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+        margin-bottom: 1.35rem;
         display: flex;
         align-items: center;
         gap: 1.25rem;
     }
-    .hs-logo-icon {
-        font-size: 3.6rem;
-        line-height: 1;
+    .hs-logo-wrap {
+        display: flex;
+        align-items: center;
+        justify-content: center;
         flex-shrink: 0;
     }
     .hs-badge {
         display: inline-block;
         background-color: #134E4A;
         color: #99F6E4;
-        font-size: 0.75rem;
+        font-size: 0.74rem;
         font-weight: 700;
         letter-spacing: 0.06em;
         padding: 0.22rem 0.65rem;
@@ -75,7 +93,7 @@ st.markdown(
     .hs-banner h1 {
         font-family: 'Space Grotesk', sans-serif;
         margin: 0;
-        font-size: 2.35rem;
+        font-size: 2.3rem;
         font-weight: 700;
         color: #FFFFFF;
         line-height: 1.15;
@@ -83,7 +101,53 @@ st.markdown(
     .hs-banner p {
         margin: 0.35rem 0 0 0;
         color: #CBD5E1;
+        font-size: 1.02rem;
+    }
+    .hs-card {
+        background-color: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        border-radius: 0.75rem;
+        padding: 1.1rem 1.2rem;
+        box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+    }
+    .hs-card-title {
+        font-family: 'Space Grotesk', sans-serif;
         font-size: 1.05rem;
+        font-weight: 700;
+        color: #0F172A;
+        margin-bottom: 0.45rem;
+    }
+    .hs-card-text {
+        color: #334155;
+        font-size: 0.9rem;
+        line-height: 1.45;
+        margin: 0;
+    }
+    .hs-step-pill {
+        display: inline-block;
+        background-color: #CCFBF1;
+        color: #0F766E;
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        padding: 0.18rem 0.55rem;
+        border-radius: 0.3rem;
+    }
+    .hs-clean-list {
+        margin: 0.4rem 0 0 0;
+        padding-left: 0;
+        list-style: none;
+        color: #1E293B;
+        line-height: 1.85;
+        font-size: 0.95rem;
+    }
+    .hs-footer {
+        margin-top: 2.5rem;
+        padding-top: 1rem;
+        border-top: 1px solid #CBD5E1;
+        color: #64748B;
+        font-size: 0.85rem;
+        text-align: center;
     }
     [data-testid="stSidebar"] {
         font-family: 'Plus Jakarta Sans', sans-serif;
@@ -94,13 +158,13 @@ st.markdown(
         font-weight: 700;
         letter-spacing: -0.02em;
         color: #0F172A;
-        margin-top: 0.35rem;
+        margin-top: 0.45rem;
     }
     [data-testid="stSidebar"] .stButton > button {
         font-family: 'Plus Jakarta Sans', sans-serif;
         font-size: 0.95rem;
         font-weight: 600;
-        padding: 0.6rem 0.95rem;
+        padding: 0.62rem 0.95rem;
         border-radius: 0.55rem;
     }
     [data-testid="stSidebar"] .stButton > button > div {
@@ -112,7 +176,6 @@ st.markdown(
     """,
     unsafe_allow_html=True,
 )
-
 
 OPTIONAL_FIELD_KEYS = [
     "opt_job_title",
@@ -237,11 +300,11 @@ def render_risk_banner(risk_level: str) -> None:
             background-color: {cfg['bg']};
             border-left: 6px solid {cfg['border']};
             color: {cfg['text']};
-            padding: 1rem 1.25rem;
-            border-radius: 0.5rem;
+            padding: 1.1rem 1.3rem;
+            border-radius: 0.65rem;
             margin-bottom: 1rem;
         ">
-            <div style="font-size: 1.25rem; font-weight: 700;">
+            <div style="font-size: 1.3rem; font-weight: 700;">
                 {cfg['icon']} {cfg['label']}
             </div>
             <div style="margin-top: 0.35rem; font-size: 0.98rem;">
@@ -255,7 +318,7 @@ def render_risk_banner(risk_level: str) -> None:
 
 def render_results(result: dict, submitted_text: str, submitted_context: str) -> None:
     st.divider()
-    st.subheader("Analysis Results")
+    st.markdown("### Analysis Results")
 
     if not result.get("ok"):
         st.error(
@@ -267,42 +330,47 @@ def render_results(result: dict, submitted_text: str, submitted_context: str) ->
 
     render_risk_banner(result["risk_level"])
 
-    st.markdown("### Assessment Summary")
-    st.write(result["assessment_summary"])
+    with st.container(border=True):
+        st.markdown("#### 📋 Assessment Summary")
+        st.write(result["assessment_summary"])
 
-    col1, col2 = st.columns(2)
+    red_flags = result.get("red_flags", [])
+    actions = result.get("recommended_actions", [])
+
+    col1, col2 = st.columns(2, gap="medium")
     with col1:
-        st.markdown("### Detected Red Flags")
-        red_flags = result.get("red_flags", [])
-        if not red_flags:
-            st.info("No specific red flags were identified in the submitted content.")
-        else:
-            for flag in red_flags:
-                st.write(f"- {flag}")
+        with st.container(border=True):
+            st.markdown(f"#### 🚩 Detected Red Flags ({len(red_flags)})")
+            if not red_flags:
+                st.info("No specific red flags were identified in the submitted content.")
+            else:
+                for flag in red_flags:
+                    st.write(f"- {flag}")
 
     with col2:
-        st.markdown("### Recommended Actions")
-        actions = result.get("recommended_actions", [])
-        if not actions:
-            st.info("No specific actions were returned by the model.")
-        else:
-            for idx, action in enumerate(actions, start=1):
-                st.write(f"{idx}. {action}")
+        with st.container(border=True):
+            st.markdown(f"#### ✅ Recommended Actions ({len(actions)})")
+            if not actions:
+                st.info("No specific actions were returned by the model.")
+            else:
+                for idx, action in enumerate(actions, start=1):
+                    st.write(f"{idx}. {action}")
 
-    st.markdown("### Supporting Evidence")
     evidence_items = result.get("supporting_evidence", [])
-    if not evidence_items:
-        st.info("No supporting evidence items were returned.")
-    else:
-        for item in evidence_items:
-            tag, clean_item = classify_evidence_item(item, submitted_text)
-            st.write(f"- **[{tag}]** {clean_item}")
+    with st.container(border=True):
+        st.markdown(f"#### 🔎 Supporting Evidence ({len(evidence_items)})")
+        if not evidence_items:
+            st.info("No supporting evidence items were returned.")
+        else:
+            for item in evidence_items:
+                tag, clean_item = classify_evidence_item(item, submitted_text)
+                st.write(f"- **[{tag}]** {clean_item}")
 
-    st.markdown("### Download Assessment Report")
+    st.markdown("#### 📥 Download Assessment Report")
     dcol1, dcol2, _ = st.columns([2, 2, 4])
     with dcol1:
         st.download_button(
-            label="📥 Download Report (.TXT)",
+            label="Download Report (.TXT)",
             data=build_txt_report(result, submitted_context),
             file_name="hireshield_report.txt",
             mime="text/plain",
@@ -310,7 +378,7 @@ def render_results(result: dict, submitted_text: str, submitted_context: str) ->
         )
     with dcol2:
         st.download_button(
-            label="📥 Download Report (.JSON)",
+            label="Download Report (.JSON)",
             data=build_json_report(result, submitted_context),
             file_name="hireshield_report.json",
             mime="application/json",
@@ -333,34 +401,35 @@ def render_analyzer_page() -> None:
     )
     st.info(MANDATORY_DISCLAIMER)
 
-    st.subheader("🔍 Recruitment Analyzer")
+    st.markdown("### 🔍 Recruitment Analyzer")
 
-    st.selectbox(
-        "Recruitment Context Type",
-        options=CONTEXT_TYPES,
-        key="context_type",
-        disabled=st.session_state.is_analyzing,
-    )
-
-    st.text_area(
-        "Recruitment Content (Required)",
-        key="recruitment_text",
-        height=210,
-        max_chars=MAX_RECRUITMENT_TEXT_LENGTH,
-        placeholder=(
-            "Paste the job posting, internship offer, recruiter email, WhatsApp/Telegram message, "
-            "or onboarding letter here..."
-        ),
-        disabled=st.session_state.is_analyzing,
-    )
-
-    char_count = len(st.session_state.recruitment_text)
-    st.caption(f"Character count: {char_count:,} / {MAX_RECRUITMENT_TEXT_LENGTH:,}")
-
-    if 0 < len(st.session_state.recruitment_text.strip()) < SHORT_TEXT_WARNING_THRESHOLD:
-        st.caption(
-            "Tip: Very short posting — adding more text or optional recruiter details can help the model make a clearer assessment."
+    with st.container(border=True):
+        st.selectbox(
+            "Recruitment Context Type",
+            options=CONTEXT_TYPES,
+            key="context_type",
+            disabled=st.session_state.is_analyzing,
         )
+
+        st.text_area(
+            "Recruitment Content (Required)",
+            key="recruitment_text",
+            height=210,
+            max_chars=MAX_RECRUITMENT_TEXT_LENGTH,
+            placeholder=(
+                "Paste the job posting, internship offer, recruiter email, WhatsApp/Telegram message, "
+                "or onboarding letter here..."
+            ),
+            disabled=st.session_state.is_analyzing,
+        )
+
+        char_count = len(st.session_state.recruitment_text)
+        st.caption(f"Character count: {char_count:,} / {MAX_RECRUITMENT_TEXT_LENGTH:,}")
+
+        if 0 < len(st.session_state.recruitment_text.strip()) < SHORT_TEXT_WARNING_THRESHOLD:
+            st.caption(
+                "Tip: Very short posting — adding more text or optional recruiter details can help the model make a clearer assessment."
+            )
 
     with st.expander("➕ Add More Details for Higher Accuracy (Optional)"):
         c1, c2 = st.columns(2)
@@ -485,12 +554,10 @@ init_session_state()
 
 with st.sidebar:
     st.markdown(
-        """
+        f"""
         <div style="text-align: center; padding: 0.4rem 0 0.25rem 0;">
-            <div style="font-size: 3.4rem; line-height: 1;">🛡️</div>
-            <div class="hs-sidebar-title">
-                HireShield AI
-            </div>
+            <div style="display: flex; justify-content: center;">{SHIELD_SVG_SIDEBAR}</div>
+            <div class="hs-sidebar-title">HireShield AI</div>
             <div style="font-size: 0.88rem; color: #0D9488; font-weight: 600;">
                 Analyze Before You Apply
             </div>
@@ -521,9 +588,9 @@ with st.sidebar:
         st.caption(f"Members: {member_names}")
 
 st.markdown(
-    """
+    f"""
     <div class="hs-banner">
-        <div class="hs-logo-icon">🛡️</div>
+        <div class="hs-logo-wrap">{SHIELD_SVG_LARGE}</div>
         <div>
             <div class="hs-badge">PS01 • AI FOR TRUST &amp; SECURITY</div>
             <h1>HireShield AI</h1>
@@ -544,3 +611,8 @@ elif st.session_state.current_page == PAGE_GUIDE:
     render_safety_guide_page()
 elif st.session_state.current_page == PAGE_ABOUT:
     render_about_page()
+
+st.markdown(
+    f'<div class="hs-footer">HireShield AI • {TEAM_NAME} ({EVENT_NAME}) • Preliminary AI-assisted recruitment risk assessment</div>',
+    unsafe_allow_html=True,
+)
