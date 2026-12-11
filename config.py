@@ -11,6 +11,44 @@ REQUEST_TIMEOUT_SECONDS = 300
 DEFAULT_MAX_NEW_TOKENS = 768
 DEFAULT_TEMPERATURE = 0.2
 
+# Navigation page labels with clean symbols
+PAGE_HOME = "🏠 Home"
+PAGE_ANALYZER = "🔍 Recruitment Analyzer"
+PAGE_EXAMPLES = "🧪 Example Scenarios"
+PAGE_GUIDE = "📘 Safety Guide"
+PAGE_ABOUT = "🛡️ About HireShield AI"
+
+PAGES = [
+    PAGE_HOME,
+    PAGE_ANALYZER,
+    PAGE_EXAMPLES,
+    PAGE_GUIDE,
+    PAGE_ABOUT,
+]
+
+# Edit Team & Member Names in this ONE place to update the entire app
+TEAM_NAME = "Team Tech G"
+EVENT_NAME = "AI BuildFest 2026"
+PROBLEM_LABEL = "PS01: Fraudulent Job & Internship Detection"
+
+TEAM_MEMBERS = [
+    {
+        "name": "Vidurvarshan S A",
+        "role": "AI/ML Lead & Technical Coordinator",
+        "summary": "Model fine-tuning on Adaption AutoScientist, LoRA adapter export, inference server & API coordination.",
+    },
+    {
+        "name": "Abinav Hari Raja S",
+        "role": "Data Science & Research Lead",
+        "summary": "Dataset exploration, recruitment fraud indicator research, genuine edge-case analysis & dataset limitations.",
+    },
+    {
+        "name": "Raashid J",
+        "role": "Application Development & Frontend Lead",
+        "summary": "Streamlit application design, input validation, authenticated Gradio integration, error handling & deployment.",
+    },
+]
+
 CONTEXT_TYPES = [
     "Job Posting / Recruiter Message",
     "Email / Direct Message",

@@ -179,7 +179,6 @@ def parse_and_validate_response(
         "metadata": safe_metadata,
     }
 
-
 def _classify_exception(exc: Exception, backend_key: Tuple[str, str, str]) -> str:
     """Maps internal exceptions to safe, user-friendly messages without leaking secrets."""
     msg = str(exc).lower()
@@ -189,15 +188,23 @@ def _classify_exception(exc: Exception, backend_key: Tuple[str, str, str]) -> st
             "Backend configuration is incomplete. Please check your .env or Streamlit Secrets settings."
         )
 
-    if any(word in msg for word in ("401", "403", "unauthorized", "authentication", "login", "incorrect credentials")):
-        _CLIENT_CACHE.pop(backend_key, None)
-        return "Authentication with the AI analysis service failed. Please verify the backend credentials."
-
-    # Clear cached client on connection failures so a fresh URL/session works cleanly later.
+    # Always reset cached client on backend errors so updated URLs/credentials work cleanly.
     _CLIENT_CACHE.pop(backend_key, None)
 
     if any(word in msg for word in ("timeout", "timed out", "readtimeout", "connecttimeout")):
         return "The AI analysis request timed out because the model took too long to respond. Please try again."
+
+    if any(
+        word in msg
+        for word in ("connection", "connecterror", "502", "503", "504", "404", "not found", "tunnel", "offline")
+    ):
+        return "The AI analysis service is temporarily unavailable. Please try again later."
+
+    if any(
+        word in msg
+        for word in ("401", "403", "unauthorized", "incorrect credentials", "invalid credentials", "authentication failed")
+    ):
+        return "Authentication with the AI analysis service failed. Please verify the backend credentials."
 
     return "The AI analysis service is temporarily unavailable. Please try again later."
 

@@ -4,9 +4,19 @@ from ai_service import analyze_recruitment, validate_inputs
 from config import (
     CONTEXT_TYPES,
     DEFAULT_CONTEXT_TYPE,
+    EVENT_NAME,
     MANDATORY_DISCLAIMER,
     MAX_RECRUITMENT_TEXT_LENGTH,
+    PAGE_ABOUT,
+    PAGE_ANALYZER,
+    PAGE_EXAMPLES,
+    PAGE_GUIDE,
+    PAGE_HOME,
+    PAGES,
+    PROBLEM_LABEL,
     SHORT_TEXT_WARNING_THRESHOLD,
+    TEAM_MEMBERS,
+    TEAM_NAME,
 )
 from sections import (
     render_about_page,
@@ -28,39 +38,81 @@ st.set_page_config(
     layout="wide",
 )
 
-PAGES = [
-    "Home",
-    "Recruitment Analyzer",
-    "Example Scenarios",
-    "Recruitment Safety Guide",
-    "About HireShield AI",
-]
-
 st.markdown(
     """
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
     <style>
+    html, body, [class*="css"] {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+    }
     .hs-banner {
         background-color: #0F172A;
         color: #FFFFFF;
-        padding: 1.25rem 1.5rem;
-        border-radius: 0.75rem;
-        border-left: 6px solid #0D9488;
-        margin-bottom: 1rem;
+        padding: 1.5rem 1.85rem;
+        border-radius: 0.9rem;
+        border-left: 7px solid #0D9488;
+        margin-bottom: 1.25rem;
+        display: flex;
+        align-items: center;
+        gap: 1.25rem;
+    }
+    .hs-logo-icon {
+        font-size: 3.6rem;
+        line-height: 1;
+        flex-shrink: 0;
+    }
+    .hs-badge {
+        display: inline-block;
+        background-color: #134E4A;
+        color: #99F6E4;
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        padding: 0.22rem 0.65rem;
+        border-radius: 0.35rem;
+        margin-bottom: 0.4rem;
     }
     .hs-banner h1 {
+        font-family: 'Space Grotesk', sans-serif;
         margin: 0;
-        font-size: 1.85rem;
+        font-size: 2.35rem;
+        font-weight: 700;
         color: #FFFFFF;
+        line-height: 1.15;
     }
     .hs-banner p {
         margin: 0.35rem 0 0 0;
         color: #CBD5E1;
-        font-size: 1rem;
+        font-size: 1.05rem;
+    }
+    [data-testid="stSidebar"] {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    [data-testid="stSidebar"] .hs-sidebar-title {
+        font-family: 'Space Grotesk', sans-serif;
+        font-size: 1.7rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        color: #0F172A;
+        margin-top: 0.35rem;
+    }
+    [data-testid="stSidebar"] .stButton > button {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 0.95rem;
+        font-weight: 600;
+        padding: 0.6rem 0.95rem;
+        border-radius: 0.55rem;
+    }
+    [data-testid="stSidebar"] .stButton > button > div {
+        display: flex;
+        justify-content: flex-start;
+        width: 100%;
     }
     </style>
     """,
     unsafe_allow_html=True,
 )
+
 
 OPTIONAL_FIELD_KEYS = [
     "opt_job_title",
@@ -81,7 +133,7 @@ OPTIONAL_FIELD_KEYS = [
 
 def init_session_state() -> None:
     defaults = {
-        "current_page": "Home",
+        "current_page": PAGE_HOME,
         "recruitment_text": "",
         "context_type": DEFAULT_CONTEXT_TYPE,
         "analysis_result": None,
@@ -123,8 +175,12 @@ def reset_form() -> None:
     clear_optional_fields()
 
 
+def set_page(page_name: str) -> None:
+    st.session_state.current_page = page_name
+
+
 def go_to_analyzer() -> None:
-    st.session_state.current_page = "Recruitment Analyzer"
+    st.session_state.current_page = PAGE_ANALYZER
 
 
 def load_example_into_analyzer(scenario: dict) -> None:
@@ -134,7 +190,7 @@ def load_example_into_analyzer(scenario: dict) -> None:
     for key, value in scenario.get("optional_fields", {}).items():
         if key in OPTIONAL_FIELD_KEYS:
             st.session_state[key] = value
-    st.session_state.current_page = "Recruitment Analyzer"
+    st.session_state.current_page = PAGE_ANALYZER
 
 
 def build_optional_metadata() -> str:
@@ -246,7 +302,7 @@ def render_results(result: dict, submitted_text: str, submitted_context: str) ->
     dcol1, dcol2, _ = st.columns([2, 2, 4])
     with dcol1:
         st.download_button(
-            label="Download Report (.TXT)",
+            label="📥 Download Report (.TXT)",
             data=build_txt_report(result, submitted_context),
             file_name="hireshield_report.txt",
             mime="text/plain",
@@ -254,7 +310,7 @@ def render_results(result: dict, submitted_text: str, submitted_context: str) ->
         )
     with dcol2:
         st.download_button(
-            label="Download Report (.JSON)",
+            label="📥 Download Report (.JSON)",
             data=build_json_report(result, submitted_context),
             file_name="hireshield_report.json",
             mime="application/json",
@@ -277,7 +333,7 @@ def render_analyzer_page() -> None:
     )
     st.info(MANDATORY_DISCLAIMER)
 
-    st.subheader("Recruitment Analyzer")
+    st.subheader("🔍 Recruitment Analyzer")
 
     st.selectbox(
         "Recruitment Context Type",
@@ -306,7 +362,7 @@ def render_analyzer_page() -> None:
             "Tip: Very short posting — adding more text or optional recruiter details can help the model make a clearer assessment."
         )
 
-    with st.expander("Add More Details for Higher Accuracy (Optional)"):
+    with st.expander("➕ Add More Details for Higher Accuracy (Optional)"):
         c1, c2 = st.columns(2)
         with c1:
             st.text_input("Job Title", key="opt_job_title", disabled=st.session_state.is_analyzing)
@@ -377,7 +433,7 @@ def render_analyzer_page() -> None:
     btn_col1, btn_col2, _ = st.columns([2, 1, 5])
     with btn_col1:
         st.button(
-            "Analyze Recruitment Risk",
+            "🔍 Analyze Recruitment Risk",
             type="primary",
             use_container_width=True,
             on_click=start_analysis_request,
@@ -385,7 +441,7 @@ def render_analyzer_page() -> None:
         )
     with btn_col2:
         st.button(
-            "Clear / Reset",
+            "🔄 Clear / Reset",
             use_container_width=True,
             on_click=reset_form,
             disabled=st.session_state.is_analyzing,
@@ -428,36 +484,63 @@ def render_analyzer_page() -> None:
 init_session_state()
 
 with st.sidebar:
-    st.markdown("## 🛡️ HireShield AI")
-    st.caption("Analyze Before You Apply")
-    st.divider()
-    st.radio(
-        "Navigation",
-        options=PAGES,
-        key="current_page",
-        disabled=st.session_state.is_analyzing,
+    st.markdown(
+        """
+        <div style="text-align: center; padding: 0.4rem 0 0.25rem 0;">
+            <div style="font-size: 3.4rem; line-height: 1;">🛡️</div>
+            <div class="hs-sidebar-title">
+                HireShield AI
+            </div>
+            <div style="font-size: 0.88rem; color: #0D9488; font-weight: 600;">
+                Analyze Before You Apply
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
     )
     st.divider()
-    st.caption("Team Tech G — AI BuildFest 2026")
-    st.caption("PS01: Recruitment Fraud Detection")
+    st.caption("NAVIGATION")
+    for page in PAGES:
+        is_active = st.session_state.current_page == page
+        st.button(
+            page,
+            key=f"nav_{page}",
+            type="primary" if is_active else "secondary",
+            use_container_width=True,
+            on_click=set_page,
+            args=(page,),
+            disabled=st.session_state.is_analyzing,
+        )
+
+    st.divider()
+    with st.container(border=True):
+        st.markdown(f"**{TEAM_NAME}**")
+        st.caption(EVENT_NAME)
+        st.caption(PROBLEM_LABEL)
+        member_names = ", ".join(m["name"] for m in TEAM_MEMBERS)
+        st.caption(f"Members: {member_names}")
 
 st.markdown(
     """
     <div class="hs-banner">
-        <h1>🛡️ HireShield AI</h1>
-        <p><strong>Analyze Before You Apply</strong> — Intelligent Detection of Fraudulent Job &amp; Internship Opportunities</p>
+        <div class="hs-logo-icon">🛡️</div>
+        <div>
+            <div class="hs-badge">PS01 • AI FOR TRUST &amp; SECURITY</div>
+            <h1>HireShield AI</h1>
+            <p><strong>Analyze Before You Apply</strong> — Intelligent Detection of Fraudulent Job &amp; Internship Opportunities</p>
+        </div>
     </div>
     """,
     unsafe_allow_html=True,
 )
 
-if st.session_state.current_page == "Home":
+if st.session_state.current_page == PAGE_HOME:
     render_home_page(go_to_analyzer)
-elif st.session_state.current_page == "Recruitment Analyzer":
+elif st.session_state.current_page == PAGE_ANALYZER:
     render_analyzer_page()
-elif st.session_state.current_page == "Example Scenarios":
+elif st.session_state.current_page == PAGE_EXAMPLES:
     render_examples_page(load_example_into_analyzer)
-elif st.session_state.current_page == "Recruitment Safety Guide":
+elif st.session_state.current_page == PAGE_GUIDE:
     render_safety_guide_page()
-elif st.session_state.current_page == "About HireShield AI":
+elif st.session_state.current_page == PAGE_ABOUT:
     render_about_page()

@@ -1,50 +1,79 @@
-from typing import Callable, Dict, Any
+from typing import Any, Callable, Dict
 import streamlit as st
 
-from config import MANDATORY_DISCLAIMER
-from utils import EXAMPLE_SCENARIOS
+from config import EVENT_NAME, MANDATORY_DISCLAIMER, TEAM_MEMBERS, TEAM_NAME
+from utils import EXAMPLE_SCENARIOS, RISK_DISPLAY_CONFIG
 
 
 def render_home_page(on_start_analysis: Callable[[], None]) -> None:
-    st.subheader("Protect Yourself from Recruitment & Internship Scams")
-    st.write(
-        "Online job portals, emails, and messaging apps make it easy for scammers to target "
-        "students and job seekers with fake job offers, bogus internships, registration-fee traps, "
-        "and identity theft schemes. **HireShield AI** helps you inspect suspicious recruitment "
-        "messages *before* you apply, pay, or share personal documents."
-    )
+    col_left, col_right = st.columns([3, 2], gap="large")
 
-    col_cta, _ = st.columns([2, 4])
-    with col_cta:
-        st.button(
-            "Start Analysis",
-            type="primary",
-            use_container_width=True,
-            on_click=on_start_analysis,
+    with col_left:
+        st.subheader("Protect Yourself Before You Apply")
+        st.write(
+            "Online job boards, emails, and messaging apps make it easy for scammers to target "
+            "students and job seekers with fake job offers, bogus internships, registration-fee traps, "
+            "and identity theft schemes."
         )
+        st.write(
+            "**HireShield AI** evaluates recruitment messages using our fine-tuned AI model and "
+            "presents clear red flags, supporting evidence, and practical safety steps."
+        )
+        btn_col, _ = st.columns([2, 2])
+        with btn_col:
+            st.button(
+                "🔍 Start Analysis",
+                type="primary",
+                use_container_width=True,
+                on_click=on_start_analysis,
+            )
+
+    with col_right:
+        with st.container(border=True):
+            st.markdown("#### What You Can Analyze")
+            st.markdown(
+                "- 📄 **Job & Internship Postings**\n"
+                "- ✉️ **Recruiter Emails & DMs**\n"
+                "- 📑 **Offer & Onboarding Letters**\n"
+                "- 💬 **WhatsApp / Telegram Messages**\n"
+                "- 🌐 **Company & Domain Details**"
+            )
 
     st.divider()
     st.markdown("### How HireShield AI Works")
     c1, c2, c3, c4 = st.columns(4)
-    with c1:
-        st.markdown("**1. Submit Content**")
-        st.write("Paste a job description, recruiter email, WhatsApp message, or offer letter, plus any optional details.")
-    with c2:
-        st.markdown("**2. AI Risk Analysis**")
-        st.write("Our fine-tuned recruitment fraud detection model analyzes suspicious patterns and context.")
-    with c3:
-        st.markdown("**3. Review Evidence**")
-        st.write("Inspect the risk level, summary, detected red flags, and supporting evidence from your submission.")
-    with c4:
-        st.markdown("**4. Act Safely**")
-        st.write("Follow practical verification steps before responding, applying, or sharing sensitive details.")
+    steps = [
+        ("01", "📋 Submit Content", "Paste a job posting, message, or offer letter and add optional context."),
+        ("02", "🧠 AI Risk Check", "Our fine-tuned model inspects suspicious patterns and recruitment context."),
+        ("03", "🔎 Review Evidence", "See the risk tier, detected red flags, and exact supporting evidence."),
+        ("04", "✅ Act Safely", "Follow recommended verification actions before applying or paying."),
+    ]
+    for col, (num, title, desc) in zip((c1, c2, c3, c4), steps):
+        with col:
+            with st.container(border=True):
+                st.caption(f"STEP {num}")
+                st.markdown(f"**{title}**")
+                st.write(desc)
+
+    st.divider()
+    st.markdown("### Five-Level Risk Assessment Framework")
+    r_cols = st.columns(5)
+    for col, level_key in zip(
+        r_cols,
+        ("LOW", "MEDIUM", "HIGH", "CRITICAL", "INSUFFICIENT_INFORMATION"),
+    ):
+        cfg = RISK_DISPLAY_CONFIG[level_key]
+        with col:
+            with st.container(border=True):
+                st.markdown(f"**{cfg['icon']} {cfg['label']}**")
+                st.caption(cfg["meaning"])
 
     st.divider()
     st.info(f"**Preliminary Assessment Disclaimer:** {MANDATORY_DISCLAIMER}")
 
 
 def render_examples_page(on_load_example: Callable[[Dict[str, Any]], None]) -> None:
-    st.subheader("Fictional Demonstration Scenarios")
+    st.subheader("🧪 Fictional Demonstration Scenarios")
     st.write(
         "These scenarios are **fictional examples** created for demonstration and testing. "
         "Click **Load into Analyzer** on any scenario to send it to the live AI model—predictions "
@@ -59,7 +88,7 @@ def render_examples_page(on_load_example: Callable[[Dict[str, Any]], None]) -> N
             with st.expander("Preview Scenario Text"):
                 st.text(scenario["recruitment_text"])
             st.button(
-                "Load into Analyzer",
+                "🔍 Load into Analyzer",
                 key=f"load_{scenario['id']}",
                 type="primary",
                 on_click=on_load_example,
@@ -68,7 +97,7 @@ def render_examples_page(on_load_example: Callable[[Dict[str, Any]], None]) -> N
 
 
 def render_safety_guide_page() -> None:
-    st.subheader("Recruitment Safety Guide")
+    st.subheader("📘 Recruitment Safety Guide")
     st.write(
         "Use this guide alongside HireShield AI to recognize common recruitment fraud tactics "
         "and verify opportunities safely."
@@ -76,53 +105,52 @@ def render_safety_guide_page() -> None:
 
     topics = [
         (
-            "1. Upfront Recruitment Fees",
+            "1. 💳 Upfront Recruitment Fees",
             "Legitimate employers do not ask applicants to pay registration fees, security deposits, "
             "laptop dispatch charges, or mandatory paid training before hiring.",
         ),
         (
-            "2. Unrealistic Salary Promises",
+            "2. 💰 Unrealistic Salary Promises",
             "Be cautious of high stipends or salaries offered for minimal effort, vague tasks, or "
-            "zero qualifications. However, note that legitimate specialized roles can also pay well "
-            "when backed by real technical screening and verifiable companies.",
+            "zero qualifications. Legitimate specialized roles can still pay well when backed by real screening.",
         ),
         (
-            "3. Fake Placement Guarantees",
+            "3. 🎯 Fake Placement Guarantees",
             "Claims of '100% guaranteed placement' or 'selected without an interview' are major warning "
             "signs—genuine companies evaluate skills before extending offers.",
         ),
         (
-            "4. Requests for OTPs and Banking Credentials",
+            "4. 🔐 Requests for OTPs & Banking Credentials",
             "Never share SMS OTPs, UPI PINs, internet banking passwords, or debit/credit card details "
             "for 'KYC', 'salary activation', or 'background verification'.",
         ),
         (
-            "5. Company Impersonation",
+            "5. 🏢 Company Impersonation",
             "Scammers often copy real company names and logos while communicating from lookalike "
-            "domains or free webmail accounts (e.g., Gmail/Yahoo). Always check the company's official careers page.",
+            "domains or free webmail accounts (e.g., Gmail/Yahoo). Check the official careers page.",
         ),
         (
-            "6. Urgency and Pressure Tactics",
+            "6. ⏳ Urgency & Pressure Tactics",
             "Artificial deadlines like 'pay or send documents within 2 hours or lose your offer' are "
             "designed to stop you from verifying the offer calmly.",
         ),
         (
-            "7. Suspicious Communication Channels",
+            "7. 💬 Suspicious Communication Channels",
             "Be careful when recruiters move quickly to WhatsApp or Telegram with no official company "
             "email or verifiable corporate profile.",
         ),
         (
-            "8. Fake Offer Letters",
+            "8. 📄 Fake Offer Letters",
             "A PDF with a logo is not proof of legitimacy. Verify offer letters directly through the "
             "company's official HR email or campus placement cell.",
         ),
         (
-            "9. Identity Theft",
+            "9. 🪪 Identity Theft",
             "Do not send Aadhaar, PAN, passport, or driver's license scans before confirming the employer "
             "and interview process are authentic.",
         ),
         (
-            "10. Independent Employer Verification",
+            "10. ✅ Independent Employer Verification",
             "Search the company independently, verify its official domain, check LinkedIn employee "
             "profiles, and consult your college placement cell or trusted peers.",
         ),
@@ -137,9 +165,9 @@ def render_safety_guide_page() -> None:
                 st.write(body)
 
     st.divider()
-    st.markdown("### Research Context & Dataset Limitations")
+    st.markdown("### 📊 Research Context & Dataset Limitations")
     st.write(
-        "During our exploratory research on the EMSCAD recruitment dataset (`train.csv`), our team "
+        "During exploratory research on the EMSCAD recruitment dataset (`train.csv`), our team "
         "observed statistical patterns—such as missing company profiles appearing more often in "
         "fraudulent postings (66.3% vs. 16.0%) and high-lift phrases like `'earn / make money'`, "
         "`'data entry'`, `'no experience'`, and `'work from home'`."
@@ -158,20 +186,17 @@ def render_safety_guide_page() -> None:
     )
 
     st.divider()
-    st.markdown("### Official Fraud Reporting Resources")
-    st.write(
-        "If you encounter a scam or suffer financial loss, report it immediately through official channels:"
-    )
+    st.markdown("### 🚨 Official Fraud Reporting Resources")
     st.markdown(
         "- **India — National Cyber Crime Reporting Portal:** [https://www.cybercrime.gov.in](https://www.cybercrime.gov.in) "
         "(Financial Fraud Helpline: **1930**)\n"
         "- **United States — FTC Fraud Reporting:** [https://reportfraud.ftc.gov](https://reportfraud.ftc.gov)\n"
-        "- **Platform Reporting:** Also report the suspicious posting directly on LinkedIn, Internshala, WhatsApp, or your email provider."
+        "- **Platform Reporting:** Also report suspicious postings directly on LinkedIn, Internshala, WhatsApp, or your email provider."
     )
 
 
 def render_about_page() -> None:
-    st.subheader("About HireShield AI")
+    st.subheader("🛡️ About HireShield AI")
     st.write(
         "**Problem Statement (PS01 — Track 01: AI for Trust & Security):** "
         "Intelligent Detection of Fraudulent Job & Internship Opportunities."
@@ -183,26 +208,17 @@ def render_about_page() -> None:
     )
 
     st.divider()
-    st.markdown("### Team Tech G — AI BuildFest 2026")
-    t1, t2, t3 = st.columns(3)
-    with t1:
-        with st.container(border=True):
-            st.markdown("**Vidurvarshan**")
-            st.caption("AI/ML Lead & Technical Coordinator")
-            st.write("Model fine-tuning on Adaption AutoScientist, LoRA adapter export, inference server & API coordination.")
-    with t2:
-        with st.container(border=True):
-            st.markdown("**Abhinav**")
-            st.caption("Data Science & Research Lead")
-            st.write("Dataset exploration, recruitment fraud indicator research, genuine edge-case analysis & dataset limitation documentation.")
-    with t3:
-        with st.container(border=True):
-            st.markdown("**Raashid**")
-            st.caption("Application Development & Frontend Lead")
-            st.write("Streamlit application design, input validation, authenticated Gradio integration, error handling & deployment.")
+    st.markdown(f"### 👥 {TEAM_NAME} — {EVENT_NAME}")
+    cols = st.columns(max(1, len(TEAM_MEMBERS)))
+    for col, member in zip(cols, TEAM_MEMBERS):
+        with col:
+            with st.container(border=True):
+                st.markdown(f"**{member['name']}**")
+                st.caption(member["role"])
+                st.write(member["summary"])
 
     st.divider()
-    st.markdown("### High-Level Technical Architecture")
+    st.markdown("### ⚙️ High-Level Technical Architecture")
     st.markdown(
         "- **Adaption AutoScientist:** Used to fine-tune the `Qwen/Qwen3.5-4B` base model via Supervised Fine-Tuning (LoRA).\n"
         "- **Hugging Face:** Stores the trained private LoRA adapter weights securely.\n"
