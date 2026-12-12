@@ -5,9 +5,9 @@
 
 | Team Member | Role |
 | :--- | :--- |
-| **Vidurvarshan S A** | AI/ML Lead & Technical Coordinator |
-| **Abinav Hari Raja S** | Data Science & Research Lead |
-| **Raashid J** | Application Development & Frontend Integration Lead |
+| **Vidurvarshan S A** | Model training, inference backend, and technical coordination |
+| **Abinav Hari Raja S** | Dataset research, curation, and independent evaluation |
+| **Raashid J** | Streamlit application, frontend testing, and backend integration |
 
 ---
 
@@ -29,6 +29,26 @@
 - **Frontend (`app.py`, `sections.py`, `utils.py`):** Streamlit interface, input validation, session-state persistence, duplicate-submit prevention, and accessible risk rendering.
 - **Backend Service (`ai_service.py`, `config.py`):** Authenticated `gradio_client` calling `/analyze_recruitment_fraud`, strict JSON/dict schema validation, and safe error handling.
 - **AI Model & Inference:** Final `Qwen/Qwen3.5-4B` model fine-tuned via Adaption AutoScientist (LoRA SFT), stored privately on Hugging Face, and **temporarily hosted on Kaggle** via an authenticated Gradio API (`/analyze_recruitment_fraud`).
+- **Inference server (`backend/`):** Separate model loader, Gradio server, response schema, tests, and dependency files. Keep the root Streamlit dependencies separate from backend GPU dependencies.
+
+## Submission evidence
+
+- [Dataset card and provenance](docs/dataset-card.md)
+- [Final evaluation and methodology](docs/evaluation-report.md) and [confusion matrix](docs/figures/challenge-set-confusion-matrix.png)
+- The live Streamlit demo URL, demonstration video URL, and training evidence folder share link are pending confirmation.
+
+On the frozen 60-record challenge set, the final adapter achieved 55/59 exact matches among valid responses (93.22%), or 55/60 (91.67%) when the schema failure counts as incorrect. Five-class macro F1 was 0.9302. At the HIGH-or-CRITICAL threshold, F1 was 0.9796 across 49 of 50 eligible records. One completion omitted a required field and three CRITICAL examples were rated HIGH. The challenge set is small; the reserved historical EMSCAD benchmark was not run. These are prior evaluation results.
+
+## Start and connect the backend
+
+Use a separate GPU Python environment and work from `backend/`. For the Windows local runner, follow the CUDA dependency instructions in [backend deployment](backend/DEPLOYMENT.md), then run:
+
+```powershell
+$env:HIRESHIELD_ADAPTER_REPO = 'vidurvarshan-07/adaption_hireshield_final_v1_raw_215d'
+python local_backend.py serve
+```
+
+Provide the Hugging Face read credential through `HF_TOKEN` or an existing authenticated Hub session. The local runner prompts for Gradio credentials and listens on `127.0.0.1:7860`. Set the frontend's `HIRESHIELD_BACKEND_URL`, `HIRESHIELD_BACKEND_USERNAME`, and `HIRESHIELD_BACKEND_PASSWORD` through its local environment or secret store. The live demo requires the temporary Kaggle GPU session and authenticated Gradio endpoint to be active.
 
 ## Project Structure
 
@@ -85,7 +105,7 @@ hireshield-ai/
    ```
 5. **Run automated tests:**
    ```bash
-   pytest -v
+   pytest -v tests
    ```
 6. **Launch the application:**
    ```bash

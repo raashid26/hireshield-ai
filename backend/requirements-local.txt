@@ -1,0 +1,8 @@
+# Install the CUDA torch and torchvision wheels first (see DEPLOYMENT.md).
+transformers==5.20.2
+bitsandbytes==0.50.2
+gradio==6.33.0
+peft>=0.15,<1
+accelerate>=1.1,<2
+pydantic==2.14.4
+sentencepiece>=0.2,<1
