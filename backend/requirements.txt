@@ -1,0 +1,9 @@
+transformers>=5.20.2,<6
+peft>=0.15.0
+accelerate>=1.1.0
+safetensors>=0.4.5
+sentencepiece>=0.2.0
+flash-linear-attention
+torchvision
+bitsandbytes>=0.45.0
+pydantic>=2.10.0
