@@ -255,14 +255,15 @@ def render_about_page() -> None:
     st.markdown("### ⚙️ High-Level Technical Architecture")
     with st.container(border=True):
         st.markdown(
-            "- **Adaption AutoScientist:** Fine-tunes the `Qwen/Qwen3.5-4B` base model via Supervised Fine-Tuning (LoRA).\n"
+            "- **Adaption AutoScientist:** Fine-tuned our final `Qwen/Qwen3.5-4B` model using Supervised Fine-Tuning (LoRA).\n"
             "- **Hugging Face:** Stores the trained private LoRA adapter weights securely.\n"
-            "- **Google Colab (Tesla T4 GPU):** Hosts pilot model inference using 4-bit NF4 quantization.\n"
+            "- **Kaggle (Temporary Backend Host):** Currently hosts live GPU model inference for demonstration and testing.\n"
             "- **Gradio (`gradio_client`):** Provides authenticated API communication via the `/analyze_recruitment_fraud` endpoint.\n"
             "- **Streamlit:** Delivers the responsive frontend, structured risk display, safety guide, and optional report export."
         )
 
     st.info(
-        "**Evaluation Status:** HireShield AI currently runs on our pilot fine-tuned model. "
-        "Final model evaluation metrics will be published once verified by our ML and Data Science leads."
+        "**Backend & Evaluation Notice:** HireShield AI runs on our final Adaption AutoScientist-trained "
+        "`Qwen/Qwen3.5-4B` model, with the inference API temporarily hosted on Kaggle. "
+        "Official benchmark evaluation metrics will be added once finalized by our ML and Data Science leads."
     )
