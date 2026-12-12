@@ -15,6 +15,10 @@
 
 **HireShield AI** is a Streamlit web application that helps students, job seekers, and internship applicants evaluate suspicious recruitment messages, job descriptions, emails, and offer letters *before* applying, paying fees, or sharing sensitive personal data.
 
+- **Deployed Streamlit Application:** https://hireshield-ai-jldk5rvfeuykczwi4ja65a.streamlit.app/
+- **Demo Video (Google Drive):** https://drive.google.com/file/d/1XMuRdNfkvMzwJi55m3hoQNdDxblNAvPJ/view?usp=drive_link
+- **Adaption Training Evidence:** https://drive.google.com/drive/folders/1-r2O9UO3ihE4tBLMfycpz5TlI5nD1Nxw
+
 ## Key Features
 
 - **Recruitment Analyzer:** Accepts job/internship content (up to 32,000 characters), recruitment context selection, and optional contextual metadata.
@@ -52,6 +56,8 @@ Provide the Hugging Face read credential through `HF_TOKEN` or an existing authe
 
 ## Project Structure
 
+## Project Structure
+
 ```text
 hireshield-ai/
 ├── app.py
@@ -65,11 +71,24 @@ hireshield-ai/
 ├── .gitignore
 ├── .streamlit/
 │   └── config.toml
+├── backend/
+│   ├── app.py
+│   ├── DEPLOYMENT.md
+│   ├── hireshield_schema.py
+│   ├── local_backend.py
+│   ├── README.md
+│   ├── requirements-local.txt
+│   ├── requirements.txt
+│   ├── tests/
+│   └── verify_space.py
+├── docs/
+│   ├── dataset-card.md
+│   ├── evaluation-report.md
+│   └── figures/
 └── tests/
     ├── test_ai_service.py
     ├── test_response_validation.py
     └── test_ui_app.py
-
 ```
 
 ## Local Setup (Windows / macOS / Linux)
